@@ -76,7 +76,7 @@ class OCIClient:
             subnet_id = self.get_subnet_id()
             image_id = self.get_image_id()
             
-            self.log.info(f"Launching instance in {ad_name}...")
+            self.log.info(f"🚀 Tentando criar instância em {ad_name}...")
             # logging.info(f"Debug Params -> Subnet: {subnet_id} | Image: {image_id} | Shape: {config.OCI_COMPUTE_SHAPE}")
 
             # Configuration for Test / Micro instances (Commented out for production)
@@ -125,7 +125,7 @@ class OCIClient:
             response = self.compute_client.launch_instance(launch_instance_details=launch_details)
             
             if response.status == 200:
-                self.log.info("Launch request accepted!")
+                self.log.info("✅ Solicitação de criação aceita!")
                 instance = response.data
                 
                 try:
@@ -138,30 +138,30 @@ class OCIClient:
                                              .replace('<SHAPE>', instance.shape)\
                                              .replace('<STATE>', instance.lifecycle_state)
                 except Exception as e:
-                    self.log.warning(f"Failed to load email template: {e}. Falling back to simple text.")
-                    html_body = f"Instance {instance.id} created in {ad_name}"
+                    self.log.warning(f"⚠️ Falha ao carregar template de email: {e}. Usando texto simples.")
+                    html_body = f"Instância {instance.id} criada em {ad_name}"
 
                 text_msg = (
-                    f"Instance Details:\n"
-                    f"Name: {instance.display_name}\n"
+                    f"Detalhes da Instância:\n"
+                    f"Nome: {instance.display_name}\n"
                     f"Shape: {instance.shape}\n"
                     f"AD: {instance.availability_domain}\n"
-                    f"State: {instance.lifecycle_state}\n\n"
-                    f"Check your email for more info!"
+                    f"Estado: {instance.lifecycle_state}\n\n"
+                    f"Verifique seu email para mais informações!"
                 )
                 notifications.notify_success(text_msg, html_body)
                 return True
                 
         except oci.exceptions.ServiceError as e:
             if e.code in ("Out of host capacity.", "LimitExceeded", "InternalError"):
-                 self.log.warning(f"Temp Error: {e.code} - {e.message}")
+                 self.log.warning(f"⚠️ Erro Temporário: {e.code} - {e.message}")
                  return False # Retryable
             else:
-                self.log.error(f"Fatal Error: {e}")
+                self.log.error(f"❌ Erro Fatal: {e}")
                 notifications.notify_failure(str(e))
                 raise
         except (oci.exceptions.RequestException, oci.exceptions.ConnectTimeout) as e:
-            self.log.warning(f"Network Error: {e} - Retrying...")
+            self.log.warning(f"🌐 Erro de Rede: {e} - Tentando novamente...")
             return False
 
         return False

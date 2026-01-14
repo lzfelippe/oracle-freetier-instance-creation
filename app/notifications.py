@@ -64,22 +64,22 @@ class NotificationService:
 
     def notify_success(self, instance_details: str, html_body: str):
         """Notify success via all channels."""
-        success_msg = f"🎉 Success! OCI Instance Created!\n\n{instance_details}"
+        success_msg = f"🎉 Sucesso! Instância OCI Criada!\n\n{instance_details}"
         self.send_message(success_msg)
-        self.send_email('OCI INSTANCE CREATED', html_body)
+        self.send_email('INSTÂNCIA OCI CRIADA', html_body)
 
     def notify_failure(self, error_message: str):
         """Notify failure via all channels."""
-        header = "😱 Oops! Something went wrong with the OCI Instance Creation Script:"
+        header = "😱 Ops! Ocorreu um problema com o Script de Criação de Instância OCI:"
         full_msg = f"{header}\n{error_message}"
         self.send_message(full_msg)
         
         # Also send email for unhandled errors including details
         email_body = (
-            f"The script encountered an unhandled error and exited unexpectedly.<br><br>"
-            f"Please re-run the script by executing './setup_init.sh rerun'.<br><br>"
-            f"Error details:<br><pre>{error_message}</pre>"
+            f"O script encontrou um erro não tratado e encerrou inesperadamente.<br><br>"
+            f"Por favor, execute novamente o script usando './setup_init.sh rerun'.<br><br>"
+            f"Detalhes do erro:<br><pre>{error_message}</pre>"
         )
-        self.send_email('OCI INSTANCE CREATION SCRIPT: FAILED DUE TO AN ERROR', email_body)
+        self.send_email('SCRIPT DE CRIAÇÃO OCI: FALHA DEVIDO A ERRO', email_body)
 
 notifications = NotificationService()

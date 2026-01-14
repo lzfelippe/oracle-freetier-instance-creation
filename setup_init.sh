@@ -4,7 +4,7 @@
 if ls *.log >/dev/null 2>&1; then
     # Delete existing log files
     rm -f *.log
-    echo "Previous Log files deleted."
+    echo "🗑️ Arquivos de log anteriores excluídos."
 fi
 
 # Making environment non-interactive
@@ -54,21 +54,21 @@ send_notification() {
 }
 
 # Add this near the top of the script, after the send_notification function is defined
-trap 'send_notification "🛑 The setup_init.sh script has been terminated."' EXIT
+trap 'send_notification "🛑 O script setup_init.sh foi encerrado."' EXIT
 
 # Load environment variables
 source oci.env
 
 # Function to clean up and send notification
 cleanup() {
-    send_notification "🛑 Heads up! The OCI Instance Creation Script has been interrupted or stopped."
+    send_notification "🛑 Atenção! O Script de Criação de Instância OCI foi interrompido ou parado."
     kill $SCRIPT_PID
     exit 0
 }
 
 # Function to handle suspension (Ctrl+Z)
 handle_suspend() {
-    send_notification "⏸️ The OCI Instance Creation Script has been suspended."
+    send_notification "⏸️ O Script de Criação de Instância OCI foi suspenso."
     kill -STOP $SCRIPT_PID
     kill -STOP $$
 }
@@ -95,23 +95,23 @@ is_script_running() {
 # Check for the existence of ERROR_IN_CONFIG.log after running the Python program
 sleep 5  # Wait for a few seconds to allow the program to run and create the log file (if applicable)
 if [ -s "ERROR_IN_CONFIG.log" ]; then
-    echo "Error occurred, check ERROR_IN_CONFIG.log and rerun the script"
-    send_notification "😕 Uh-oh! There's an error in the config. Check ERROR_IN_CONFIG.log and give it another shot!"
+    echo "❌ Erro ocorrido, verifique ERROR_IN_CONFIG.log e execute novamente o script"
+    send_notification "😕 Ops! Há um erro na configuração. Verifique ERROR_IN_CONFIG.log e tente novamente!"
 elif [ -s "INSTANCE_CREATED" ]; then
-    echo "Instance created or Already existing has reached Free tier limit. Check 'INSTANCE_CREATED' File"
-    send_notification "🎊 Great news! An instance was created or we've hit the Free tier limit. Check the 'INSTANCE_CREATED' file for details!"
+    echo "✅ Instância criada ou já existente atingiu o limite gratuito. Verifique o arquivo 'INSTANCE_CREATED'"
+    send_notification "🎊 Ótimas notícias! Uma instância foi criada ou atingimos o limite do nível gratuito. Verifique o arquivo 'INSTANCE_CREATED' para detalhes!"
 elif [ -s "launch_instance.log" ]; then
-    echo "Script is running successfully"
-    send_notification "👍 All systems go! The script is running smoothly."
+    echo "✅ Script está rodando com sucesso"
+    send_notification "👍 Tudo certo! O script está rodando suavemente."
 else
-    echo "Couldn't find any logs waiting 60 secs before checking again"  
+    echo "⏳ Não foi possível encontrar logs, aguardando 60s antes de verificar novamente"  
     sleep 60  # Wait for a 1 min to see if the file is populated
     if [ -s "launch_instance.log" ]; then
-        echo "Script is running successfully"
-        send_notification "👍 Good news! The script is up and running after a short delay."
+        echo "✅ Script está rodando com sucesso"
+        send_notification "👍 Boas notícias! O script está rodando após um pequeno atraso."
     else
-        echo "Unhandled Exception Occurred."
-        send_notification "😱 Yikes! An unhandled exception occurred. Time to put on the detective hat!"
+        echo "❌ Exceção não tratada ocorreu."
+        send_notification "😱 Eita! Ocorreu uma exceção não tratada. Hora de investigar!"
     fi
 fi
 
@@ -120,7 +120,7 @@ while is_script_running; do
     sleep 60
 done
 
-send_notification "🏁 The OCI Instance Creation Script has finished running."
+send_notification "🏁 O Script de Criação de Instância OCI terminou de rodar."
 
 # Deactivate the virtual environment
 deactivate
