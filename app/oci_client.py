@@ -132,11 +132,11 @@ class OCIClient:
                     with open('email_content.html', 'r', encoding='utf-8') as f:
                         html_template = f.read()
                         
-                    html_body = html_template.replace('<INSTANCE_ID>', instance.id)\
-                                             .replace('<DISPLAY_NAME>', instance.display_name)\
-                                             .replace('<AD>', instance.availability_domain)\
-                                             .replace('<SHAPE>', instance.shape)\
-                                             .replace('<STATE>', instance.lifecycle_state)
+                    html_body = html_template.replace('{{INSTANCE_ID}}', instance.id)\
+                                             .replace('{{DISPLAY_NAME}}', instance.display_name)\
+                                             .replace('{{AD}}', instance.availability_domain)\
+                                             .replace('{{SHAPE}}', instance.shape)\
+                                             .replace('{{STATE}}', instance.lifecycle_state)
                 except Exception as e:
                     self.log.warning(f"⚠️ Falha ao carregar template de email: {e}. Usando texto simples.")
                     html_body = f"Instância {instance.id} criada em {ad_name}"
